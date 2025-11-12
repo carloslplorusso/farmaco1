@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INBDE Pro Quiz - Farmacología y Paciente</title>
+    <style>
+        /* --- General Styles (Tu diseño profesional) --- */
+        :root {
+            --primary-color: #fcdc11; /* Amarillo */
+            --primary-dark: #121212;  /* Negro/Oscuro */
+            --light-bg: #faf9f9;    /* Blanco Roto */
+            --white: #faf9f9;       /* Blanco Roto */
+            --border-color: rgba(18, 18, 18, 0.2); 
+            --correct-bg: #e6fcf5;
+            --incorrect-bg: #fff5f5;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--light-bg);
+            color: var(--primary-dark);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        /* --- Main Container --- */
+        .quiz-container {
+            max-width: 800px;
+            margin: 20px auto;
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+        
+        /* --- Header --- */
+        header {
+            padding: 20px 30px;
+            background-color: var(--primary-color);
+            color: var(--primary-dark);
+            border-bottom: 1px solid var(--primary-dark);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 1.6em;
+        }
+        header h1 a {
+            color: var(--primary-dark);
+            text-decoration: none;
+        }
+        #progressText {
+            margin: 5px 0 0;
+            font-size: 1em;
+            opacity: 0.9;
+            font-weight: 600;
+        }
+
+        /* --- Input Area --- */
+        #start-area {
+            padding: 30px;
+        }
+        #user-email {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        
+        /* --- Quiz Body --- */
+        #quizBody {
+            padding: 30px;
+        }
+        .question-title {
+            font-weight: 600;
+            font-size: 1.15em;
+            margin-bottom: 20px;
+            color: var(--primary-dark);
+        }
+        
+        /* --- Options --- */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .options label {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            background-color: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .options label:hover {
+            border-color: var(--primary-color);
+        }
+        .options input[type="radio"] {
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        .options label:has(input[type="radio"]:checked) {
+            border-color: var(--primary-color);
+            background-color: var(--white);
+            box-shadow: 0 0 0 2px rgba(252, 220, 17, 0.3);
+        }
+
+        /* --- Footer & Button --- */
+        .quiz-footer {
+            padding: 20px 30px;
+            background-color: #fdfdfd;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        #footer-credit {
+            font-size: 0.9em;
+            color: var(--primary-dark);
+            opacity: 0.7;
+        }
+        
+        .main-btn {
+            display: inline-block;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--primary-color);
+            background-color: var(--primary-dark);
+            border: 1px solid var(--primary-dark);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        .main-btn:hover {
+            background-color: var(--primary-color);
+            color: var(--primary-dark);
+            border: 1px solid var(--primary-dark);
+        }
+        .main-btn:disabled {
+             background-color: #666;
+             border-color: #666;
+             cursor: not-allowed;
+             color: #ccc;
+        }
+
+        /* --- Results Page --- */
+        #resultsPage {
+            padding: 0;
+        }
+        .score-summary {
+            text-align: center;
+            padding: 30px;
+            background: var(--primary-dark);
+            color: var(--white);
+        }
+        .score-summary h2 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+        .result-item {
+            border-bottom: 1px solid var(--border-color);
+            padding: 20px;
+        }
+        .explanation {
+            background: #f8f9fa;
+            border-left: 4px solid var(--primary-color);
+            padding: 10px 15px;
+            margin-top: 15px;
+            font-size: 0.95em;
+        }
+        
+        /* Styles for Correct/Incorrect */
+        .result-item.correct {
+            background-color: var(--correct-bg);
+            border-left: 5px solid #2a9d8f;
+        }
+        .result-item.incorrect {
+            background-color: var(--incorrect-bg);
+            border-left: 5px solid #e76f51;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <header>
+            <h1>INBDE Pro <span id="quiz-title-display">Farmacología y Paciente</span></h1>
+            <p id="progressText">Introduce tu correo y haz click en Iniciar</p>
+        </header>
+        
+        <div id="start-area">
+            <p>Introduce tu **Correo Electrónico de Thinkific** para registrar tu progreso por áreas. Este examen tiene 20 preguntas.</p>
+            <input type="email" id="user-email" placeholder="ejemplo@correo.com" required>
+            <button id="start-btn" class="main-btn" disabled>Iniciar Examen</button>
+        </div>
+        <div id="quiz-area" class="hidden">
+            <div id="quizBody"></div>
+        </div>
+
+        <div class="quiz-footer hidden" id="quiz-footer-area">
+            <span id="footer-credit">Dr. Carlos Petit Lorusso</span>
+            <button id="nextBtn" class="main-btn" disabled>Siguiente</button>
+        </div>
+
+        <div id="resultsPage" class="hidden"></div>
+
+    </div>
+
+    <script>
+        // **URL DE GOOGLE APPS SCRIPT (BUZÓN DE CORREOS) - INTEGRADA**
+        const URL_GOOGLE_SCRIPT = "https://script.google.com/macros/s/AKfycbxuPsHd2fwmpNdMJtCtaZCVZlX-_Eh6z7ZYtwaoztl6CzPFmZn18e9Htu4FtbFIQgE/exec";
+        
+        // --- Data Source: Preguntas por Área ---
+        const QUIZ_DATA = [
+            // TODAS LAS PREGUNTAS SON DE "Pharmacology_and_Patient_Management"
+            { id: 1, question: "A patient is undergoing a procedure with nitrous oxide and oxygen. They are relaxed, able to respond purposefully to verbal commands, and their airway reflexes are intact. Which level of sedation does this MOST LIKELY represent?", options: [ { text: "Minimal Sedation (Anxiolysis)", value: "a" }, { text: "Moderate Sedation", value: "b" }, { text: "Deep Sedation", value: "c" }, { text: "General Anesthesia", value: "d" } ], correct: "a", explanation: "The patient is relaxed and responds purposefully to verbal commands, which aligns with minimal sedation (anxiolysis).", area: "Pharmacology and Patient Management" },
+            { id: 2, question: "A pregnant patient in her second trimester presents with a localized, round, red growth on the interdental papilla that bleeds easily. This lesion is MOST LIKELY a:", options: [ { text: "Fibroma", value: "a" }, { text: "Pyogenic Granuloma (Granuloma Gravidarum)", value: "b" }, { text: "Peripheral Giant Cell Granuloma", value: "c" }, { text: "Papilloma", value: "d" } ], correct: "b", explanation: "A pyogenic granuloma (granuloma gravidarum) is a round growth that may develop due to hormonal changes during pregnancy.", area: "Pharmacology and Patient Management" },
+            { id: 3, question: "To prevent supine hypotensive syndrome in a pregnant patient during the third trimester, how should the patient be positioned in the dental chair?", options: [ { text: "Completely supine", value: "a" }, { text: "Trendelenburg position", value: "b" }, { text: "Left lateral decubitus position", value: "c" }, { text: "Right lateral decubitus position", value: "d" } ], correct: "c", explanation: "The Left lateral decubitus position is used to relieve pressure on the inferior vena cava.", area: "Pharmacology and Patient Management" },
+            { id: 4, question: "Which FDA pregnancy category describes drugs for which there is positive evidence of human fetal risk based on adverse reaction data, but potential benefits may warrant use of the drug in pregnant women despite potential risks?", options: [ { text: "Category A", value: "a" }, { text: "Category B", value: "b" }, { text: "Category C", value: "c" }, { text: "Category D", value: "d" } ], correct: "d", explanation: "Category D indicates 'Human data indicating risk', but potential benefits may outweigh the risk.", area: "Pharmacology and Patient Management" },
+            { id: 5, question: "A pregnant patient requires an antibiotic for an odontogenic infection. She has no known drug allergies. Which of the following is considered SAFEST to prescribe (Category B)?", options: [ { text: "Doxycycline", value: "a" }, { text: "Amoxicillin", value: "b" }, { text: "Clarithromycin", value: "c" }, { text: "Tetracycline", value: "d" } ], correct: "b", explanation: "Amoxicillin is listed as a Category B antibiotic, which is considered safe. Tetracyclines (Doxycycline) are Category D, and Clarithromycin is Category C.", area: "Pharmacology and Patient Management" },
+            { id: 6, question: "Which component of a complete blood count (CBC) is specifically used to assess the variation in red blood cell size?", options: [ { text: "MCV (Mean Corpuscular Volume)", value: "a" }, { text: "MCH (Mean Corpuscular Hemoglobin)", value: "b" }, { text: "MCHC (Mean Corpuscular Hemoglobin Concentration)", value: "c" }, { text: "RDW (Red Cell Distribution Width)", value: "d" } ], correct: "d", explanation: "RBC size variation is measured by RDW (Red Cell Distribution Width).", area: "Pharmacology and Patient Management" },
+            { id: 7, question: "A patient's hemogram reveals a low Hemoglobin and a low Mean Corpuscular Volume (MCV). Which of the following conditions is a MOST LIKELY differential diagnosis?", options: [ { text: "Folic acid deficiency", value: "a" }, { text: "Vitamin B12 deficiency", value: "b" }, { text: "Iron Deficiency Anemia (IDA)", value: "c" }, { text: "Liver disease", value: "d" } ], correct: "c", explanation: "Low MCV is associated with IDA (Iron Deficiency Anemia). Folic acid and B12 deficiencies cause high MCV.", area: "Pharmacology and Patient Management" },
+            { id: 8, question: "A drug with a high potential for abuse, no currently accepted medical use in treatment in the United States, and a lack of accepted safety for use under medical supervision would be classified as:", options: [ { text: "Schedule I", value: "a" }, { text: "Schedule II", value: "b" }, { text: "Schedule III", value: "c" }, { text: "Schedule IV", value: "d" } ], correct: "a", explanation: "Schedule I drugs have 'High abuse potential with no accepted medical use'.", area: "Pharmacology and Patient Management" },
+            { id: 9, question: "Which of the following analgesics is classified as a Schedule II controlled substance?", options: [ { text: "Acetaminophen with Codeine (Tylenol #3)", value: "a" }, { text: "Ibuprofen", value: "b" }, { text: "Oxycodone", value: "c" }, { text: "Tramadol", value: "d" } ], correct: "c", explanation: "Oxycodone, morphine, and hydrocodone are listed as examples of Schedule II drugs. Tylenol with Codeine is Schedule III, and Tramadol is Schedule IV.", area: "Pharmacology and Patient Management" },
+            { id: 10, question: "Local anesthetics exert their primary effect by:", options: [ { text: "Blocking voltage-gated calcium channels", value: "a" }, { text: "Blocking voltage-gated sodium (Na+) channels", value: "b" }, { text: "Enhancing GABA receptor activity", value: "c" }, { text: "Inhibiting prostaglandin synthesis", value: "d" } ], correct: "b", explanation: "Local anaesthetic agents suppress action potentials in excitable tissues by blocking voltage-gated Na+ channels.", area: "Pharmacology and Patient Management" },
+            { id: 11, question: "Statins, used to lower LDL cholesterol, work by competitively inhibiting which enzyme?", options: [ { text: "Angiotensin-converting enzyme (ACE)", value: "a" }, { text: "Cyclooxygenase (COX)", value: "b" }, { text: "HMG-CoA reductase", value: "c" }, { text: "Monoamine oxidase (MAO)", value: "d" } ], correct: "c", explanation: "Statins work by competitively blocking the active site of HMG-CoA reductase.", area: "Pharmacology and Patient Management" },
+            { id: 12, question: "Regular use of amphetamines can lead to several adverse oral and systemic effects. Which of the following is NOT typically associated with amphetamine use as listed in the document?", options: [ { text: "Reduced appetite and extreme weight loss", value: "a" }, { text: "Dry mouth (Xerostomia)", value: "b" }, { text: "Decreased heart rate (Bradycardia)", value: "c" }, { text: "Dental problems (\"Meth mouth\")", value: "d" } ], correct: "c", explanation: "Amphetamines are stimulants that increase heart rate. Bradycardia is not a typical effect.", area: "Pharmacology and Patient Management" },
+            { id: 13, question: "Scopolamine is an anticholinergic drug primarily indicated for the prevention of:", options: [ { text: "Hypertension", value: "a" }, { text: "Seizures", value: "b" }, { text: "Nausea and vomiting associated with motion sickness", value: "c" }, { text: "Bacterial infections", value: "d" } ], correct: "c", explanation: "Scopolamine is indicated for the treatment of nausea and vomiting associated with motion sickness and postoperative nausea and vomiting.", area: "Pharmacology and Patient Management" },
+            { id: 14, question: "The MOST COMMON medical emergency in the dental office is syncope. What is the immediate management step for a patient experiencing vasovagal syncope?", options: [ { text: "Administer epinephrine immediately", value: "a" }, { text: "Place patient in a supine position with legs elevated", value: "b" }, { text: "Administer nitroglycerin sublingually", value: "c" }, { text: "Have the patient breathe into a paper bag", value: "d" } ], correct: "b", explanation: "The management for syncope is listed as 'Horizontal position with legs elevated' (supine).", area: "Pharmacology and Patient Management" },
+            { id: 15, question: "A patient with a history of stable angina experiences chest pain during a dental procedure. The patient remains conscious. After stopping the procedure and positioning the patient, what is the first-line drug to administer?", options: [ { text: "Aspirin 325 mg chewed", value: "a" }, { text: "Nitroglycerin (0.4 mg) sublingually", value: "b" }, { text: "Epinephrine IM", value: "c" }, { text: "Albuterol inhaler", value: "d" } ], correct: "b", explanation: "The emergency management for angina includes administering 'nitroglycerin (0.3 mg) sublingually' (or 0.4mg).", area: "Pharmacology and Patient Management" },
+            { id: 16, question: "According to the provided text, what is the recommended waiting period for elective complex dental procedures after a patient has had a Myocardial Infarction (MI)?", options: [ { text: "6 weeks", value: "a" }, { text: "3 months", value: "b" }, { text: "6 months", value: "c" }, { text: "12 months", value: "d" } ], correct: "c", explanation: "The text advises that complex prosthetic and surgical procedures should not be undertaken within the 'past 6 months' of an MI.", area: "Pharmacology and Patient Management" },
+            { id: 17, question: "A patient with New York Heart Association (NYHA) Class IV Congestive Heart Failure (CHF) would MOST LIKELY exhibit which of the following?", options: [ { text: "No limitation of physical activity", value: "a" }, { text: "Symptoms only with strenuous exertion", value: "b" }, { text: "Severe compromise of activity; inability to walk up one flight of stairs", value: "c" }, { text: "Symptoms only when supine", value: "d" } ], correct: "c", explanation: "NYHA Class IV is described as 'Severe CHF' with 'Severe compromise of activity; cannot walk up one flight of stairs'.", area: "Pharmacology and Patient Management" },
+            { id: 18, question: "Which of the following is a classic sign or symptom of hypoglycemia (low blood sugar)?", options: [ { text: "Increased thirst (Polydipsia)", value: "a" }, { text: "Frequent urination (Polyuria)", value: "b" }, { text: "Sweating (Diaphoresis) and irritability", value: "c" }, { text: "Fruity breath odor", value: "d" } ], correct: "c", explanation: "The chart for hypoglycemia lists 'Sweating,' 'Irritability,' 'Pallor,' 'Hunger,' and 'Lack of coordination'.", area: "Pharmacology and Patient Management" },
+            { id: 19, question: "A patient is having an acute asthma attack in the dental chair. They are wheezing and short of breath. What is the FIRST pharmacological intervention?", options: [ { text: "Administer oxygen only", value: "a" }, { text: "Administer their short-acting beta-2 agonist (e.g., Albuterol) inhaler", value: "b" }, { text: "Inject Epinephrine IM immediately", value: "c" }, { text: "Administer IV corticosteroids", value: "d" } ], correct: "b", explanation: "Emergency management of asthma includes allowing the patient to use his/her own inhaler or using an Albuterol inhaler from the emergency kit.", area: "Pharmacology and Patient Management" },
+            { id: 20, question: "What is the critical, first-line drug that must be administered immediately for a patient experiencing anaphylactic shock?", options: [ { text: "Diphenhydramine (Benadryl) orally", value: "a" }, { text: "Albuterol inhaler", value: "b" }, { text: "Epinephrine (0.3 mg 1:1000) IM", value: "c" }, { text: "High-flow oxygen", value: "d" } ], correct: "c", explanation: "Epinephrine (0.3mg 1:1000) IM is the primary, life-saving intervention for anaphylactic shock.", area: "Pharmacology and Patient Management" }
+        ];
+
+        // --- Global Variables ---
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(QUIZ_DATA.length).fill(null);
+        let userEmail = '';
+
+        // --- DOM References ---
+        const quizContainer = document.querySelector('.quiz-container');
+        const header = document.querySelector('header');
+        const progressText = document.getElementById('progressText');
+        const startArea = document.getElementById('start-area');
+        const userEmailInput = document.getElementById('user-email');
+        const startBtn = document.getElementById('start-btn');
+        const quizArea = document.getElementById('quiz-area');
+        const quizBody = document.getElementById('quizBody');
+        const quizFooter = document.getElementById('quiz-footer-area');
+        const nextBtn = document.getElementById('nextBtn');
+        const resultsPage = document.getElementById('resultsPage');
+
+
+        // **URL DE GOOGLE APPS SCRIPT INTEGRADA**
+        const URL_GOOGLE_SCRIPT = "https://script.google.com/macros/s/AKfycbxuPsHd2fwmpNdMJtCtaZCVZlX-_Eh6z7ZYtwaoztl6CzPFmZn18e9Htu4FtbFIQgE/exec";
+        
+
+        // --- 1. Lógica de Inicio y Registro ---
+
+        function checkEmailInput() {
+            if (userEmailInput.checkValidity() && userEmailInput.value.length > 5) {
+                startBtn.disabled = false;
+            } else {
+                startBtn.disabled = true;
+            }
+        }
+
+        function startQuiz() {
+            userEmail = userEmailInput.value.trim();
+            if (!userEmail) return;
+
+            startArea.classList.add('hidden');
+            quizArea.classList.remove('hidden');
+            quizFooter.classList.remove('hidden');
+            loadQuestion(0);
+        }
+        
+        // --- 2. Lógica de Preguntas y Navegación ---
+        function loadQuestion(index) {
+            quizBody.innerHTML = '';
+            const questionData = QUIZ_DATA[index];
+
+            const questionTitle = document.createElement('p');
+            questionTitle.className = 'question-title';
+            questionTitle.textContent = `(${questionData.area}) ${questionData.question}`;
+            quizBody.appendChild(questionTitle);
+
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options';
+            
+            questionData.options.forEach(option => {
+                const label = document.createElement('label');
+                
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = 'q';
+                radio.value = option.value;
+                
+                if (userAnswers[index] === option.value) {
+                    radio.checked = true;
+                }
+                
+                const span = document.createElement('span');
+                span.textContent = option.text;
+                
+                label.appendChild(radio);
+                label.appendChild(span);
+                optionsDiv.appendChild(label);
+            });
+
+            quizBody.appendChild(optionsDiv);
+            
+            progressText.textContent = `Question ${index + 1} of ${QUIZ_DATA.length}`;
+            nextBtn.textContent = (index === QUIZ_DATA.length - 1) ? 'Ver Resultados' : 'Siguiente';
+
+            optionsDiv.addEventListener('change', () => {
+                nextBtn.disabled = false;
+            });
+            nextBtn.disabled = !document.querySelector('input[name="q"]:checked');
+        }
+
+        function handleNextButton() {
+            const selectedOption = document.querySelector('input[name="q"]:checked');
+            if (!selectedOption) {
+                alert('Por favor, selecciona una respuesta antes de continuar.');
+                return;
+            }
+
+            userAnswers[currentQuestionIndex] = selectedOption.value;
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < QUIZ_DATA.length) {
+                loadQuestion(currentQuestionIndex);
+            } else {
+                showResults();
+            }
+        }
+
+        // --- 3. Lógica de Resultados y Envío de Datos ---
+        function showResults() {
+            quizArea.classList.add('hidden');
+            quizFooter.classList.add('hidden');
+            header.classList.add('hidden'); 
+
+            const results = calculateResults();
+            
+            displayResultsToUser(results);
+            
+            enviarResultadosAGoogle(results.finalData);
+        }
+
+        function calculateResults() {
+            let totalScore = 0;
+            const totalQuestions = QUIZ_DATA.length;
+            let resultsByArea = {};
+            let areas = new Set();
+            
+            // 1. Inicializar áreas y calcular puntajes
+            QUIZ_DATA.forEach(q => areas.add(q.area));
+            areas.forEach(area => {
+                resultsByArea[area] = { correct: 0, total: 0 };
+            });
+
+            QUIZ_DATA.forEach((q, index) => {
+                const isCorrect = userAnswers[index] === q.correct;
+                
+                resultsByArea[q.area].total++;
+                if (isCorrect) {
+                    totalScore++;
+                    resultsByArea[q.area].correct++;
+                }
+            });
+
+            const percent = ((totalScore / totalQuestions) * 100).toFixed(1);
+            
+            // 2. Crear Objeto de Envío (con el formato de columnas de Google Sheets)
+            const finalData = {
+                Fecha: new Date().toISOString(),
+                Correo_Usuario: userEmail,
+                Puntuacion_Global: totalScore,
+                Total_Preguntas: totalQuestions,
+                Porcentaje_Global: parseFloat(percent),
+            };
+            
+            // 3. Añadir puntajes por área al objeto final
+            for (const area in resultsByArea) {
+                const areaScore = resultsByArea[area].correct;
+                const areaTotal = resultsByArea[area].total;
+                const areaPercent = ((areaScore / areaTotal) * 100).toFixed(1);
+
+                // Nombres de columna para Google Sheets (ej: Puntaje_Anatomia)
+                const areaKey = area.replace(/\s/g, '_').replace(/&/g, 'and'); // Maneja el espacio y el '&'
+                finalData[`Puntaje_${areaKey}`] = areaScore;
+                finalData[`Total_Preguntas_${areaKey}`] = areaTotal;
+                finalData[`Porcentaje_${areaKey}`] = parseFloat(areaPercent);
+            }
+
+            return { totalScore, totalQuestions, percent, resultsByArea, finalData };
+        }
+
+        function displayResultsToUser(results) {
+            let areaHtml = '';
+            for (const area in results.resultsByArea) {
+                const data = results.resultsByArea[area];
+                const percent = ((data.correct / data.total) * 100).toFixed(1);
+                areaHtml += `<p><strong>${area}:</strong> ${data.correct} / ${data.total} correctas (${percent}%)</p>`;
+            }
+            
+            let quizReviewHTML = '';
+            QUIZ_DATA.forEach((question, index) => {
+                const userAnswer = userAnswers[index];
+                const isCorrect = userAnswer === question.correct;
+                const userAnswerText = question.options.find(opt => opt.value === userAnswer)?.text || "Sin respuesta";
+                const correctAnswerText = question.options.find(opt => opt.value === question.correct)?.text || "N/A";
+
+                quizReviewHTML += `
+                    <div class="result-item ${isCorrect ? 'correct' : 'incorrect'}">
+                        <h3>Q${index + 1} (${question.area}): ${isCorrect ? 'Correcta ✅' : 'Incorrecta ❌'}</h3>
+                        <p class="question-title">${question.question}</p>
+                        <p><strong>Tu respuesta:</strong> ${userAnswerText}</p>
+                        ${!isCorrect ? `<p class="answer-key"><strong>Respuesta Correcta:</strong> ${correctAnswerText}</p>` : ''}
+                        <div class="explanation">
+                            <strong>Explicación:</strong> ${question.explanation}
+                        </div>
+                    </div>
+                `;
+            });
+
+
+            resultsPage.innerHTML = `
+                <div class="score-summary">
+                    <h1>Resultados Finales</h1>
+                    <h2>${results.totalScore} / ${results.totalQuestions}</h2>
+                    <p>Éxito: ${results.percent}%</p>
+                    <hr style="border-color: rgba(255, 255, 255, 0.2);">
+                    ${areaHtml}
+                </div>
+                ${quizReviewHTML}
+            `;
+            resultsPage.classList.remove('hidden');
+            quizContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // --- 4. Conexión con Google Sheets (Backend) ---
+
+        function enviarResultadosAGoogle(data) {
+            fetch(URL_GOOGLE_SCRIPT, {
+                method: 'POST',
+                mode: 'no-cors', 
+                cache: 'no-cache',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data) 
+            })
+            .then(response => {
+                console.log("Datos enviados a Google Sheets.");
+            })
+            .catch(error => {
+                console.error('Error al enviar datos:', error);
+            });
+        }
+
+
+        // --- Event Listeners Iniciales ---
+        document.addEventListener('DOMContentLoaded', () => {
+            checkEmailInput();
+        });
+        
+        userEmailInput.addEventListener('input', checkEmailInput);
+        startBtn.addEventListener('click', startQuiz);
+        nextBtn.addEventListener('click', handleNextButton);
+
+    </script>
+    
+</body>
+</html>
